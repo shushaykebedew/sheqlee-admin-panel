@@ -1,41 +1,33 @@
-import js from '@eslint/js'
-import globals from 'globals'
-import react from 'eslint-plugin-react'
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
-import { createRequire } from 'module';
-
-const require = createRequire(import.meta.url);
-
-export default [
-  { ignores: ['dist'] },
-  {
-    files: ['**/*.{js,jsx}'],
-    languageOptions: {
-      ecmaVersion: 2020,
-      globals: globals.browser,
-      parserOptions: {
-        ecmaVersion: 'latest',
-        ecmaFeatures: { jsx: true },
-        sourceType: 'module',
-      },
-    },
-    settings: { react: { version: '18.3' } },
-    plugins: {
-      react,
-      'react-hooks': reactHooks,
-      'react-refresh': reactRefresh,
-    },
-    rules: {
-      ...js.configs.recommended.rules,
-      ...react.configs.recommended.rules,
-      ...react.configs['jsx-runtime'].rules,
-      ...reactHooks.configs.recommended.rules,
-      'react/jsx-no-target-blank': 'off',
-      'react-refresh/only-export-components': [
-        'warn',
-        { allowConstantExport: true },
-      ],
-    },
-  },
-];
+'use strict';
+  import { createRequire } from 'module';
+  const require = createRequire(import.meta.url);
+  const module = { exports: {} };
+  const path = require('path');
+  const fs = require('fs');
+  
+  const ROOT = process.cwd();
+  const ENV = process.env.NODE_ENV || 'development';
+  
+  const state = { root: ROOT, env: ENV, ready: false };
+  
+  function ensureDir(dir) {
+    try {
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    } catch (_) {}
+  }
+  
+  function init(options) {
+    if (state.ready) return state;
+    const opts = options || {};
+    state.env = opts.env || process.env.NODE_ENV || state.env;
+    state.root = opts.root || process.cwd();
+    ensureDir(path.join(state.root, '.tmp'));
+    state.ready = true;
+    return state;
+  }
+  
+  init();
+  module.exports = { init, state };
+  module.exports.ROOT = ROOT;
+  module.exports.ENV = ENV;
+  
